@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TV Chat - Fernsehen wird wieder sozial</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Main App Container -->
+    <div id="app" class="app-container">
+        
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Channel Selection Screen (Landing) -->
+            <section id="channelSelection" class="screen active">
+                <div class="channel-select-header">
+                    <div class="header-text">
+                        <h2>Klicke auf einen Sender, um mitzuchatten.</h2>
+                    </div>
+                    <div class="header-controls">
+                        <select id="channelFilter" class="channel-filter">
+                            <option value="beliebteste">Beliebteste</option>
+                            <option value="a-z">A-Z</option>
+                            <option value="favoriten">Favoriten</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="channels-grid" id="channelsGrid">
+                    <!-- Channels will be populated by JavaScript -->
+                </div>
+                <div id="noFavoritesMessage" class="no-favorites-message" style="display: none;">
+                    <p>Markiere deine Favoriten in der TV-Sender Auswahl mit einem ❤️. Deine Favoriten werden dann hier angezeigt.</p>
+                </div>
+            </section>
+
+            <!-- Chat Room Screen -->
+            <section id="chatRoom" class="screen">
+                <!-- Compact Chat Header with Channel Info -->
+                <div class="chat-info-header">
+                    <div class="chat-header-content">
+                        <div class="chat-channel-logo" id="chatChannelLogo" data-channel="">
+                            <!-- Channel abbreviation -->
+                        </div>
+                        
+                        <div class="chat-channel-details">
+                            <div class="chat-channel-title">
+                                <h2 id="currentChannelName">Das Erste</h2>
+                                <div class="chat-live-status">
+                                    <div class="live-dot"></div>
+                                    Live
+                                </div>
+                            </div>
+                            
+                            <div class="chat-viewer-info">
+                                <span class="chat-viewer-count">
+                                    <span class="viewer-icon">👥</span>
+                                    <span id="viewerCount">2.156</span> Zuschauer
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-program-info">
+                        <div class="chat-program-header">
+                            <span class="chat-now-running">Gerade läuft:</span>
+                            <span class="chat-program-time" id="chatProgramTime">20:00 - 20:15</span>
+                        </div>
+                        
+                        <div class="chat-program-title" id="currentProgram">Tagesschau</div>
+                        
+                        <div class="chat-progress-container">
+                            <div class="chat-progress-bar" id="progressBar"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-messages" id="chatMessages">
+                    <!-- Messages will be populated by JavaScript -->
+                </div>
+
+                <div class="chat-input-container">
+                    <input 
+                        type="text" 
+                        id="messageInput" 
+                        class="chat-input" 
+                        placeholder="Nachricht eingeben ..." 
+                        maxlength="200"
+                    >
+                    <button class="send-btn" id="sendBtn">Senden</button>
+                </div>
+            </section>
+
+            <!-- Settings Screen -->
+            <section id="settingsScreen" class="screen">
+                <div class="screen-header">
+                    <h2>Einstellungen</h2>
+                </div>
+                
+                <div class="settings-content">
+                    <div class="setting-group">
+                        <h3 class="setting-title">Darstellung</h3>
+                        
+                        <div class="setting-item">
+                            <label for="themeSelect" class="setting-label">Farbschema</label>
+                            <select id="themeSelect" class="theme-select">
+                                <option value="light">Normal</option>
+                                <option value="dark">Dunkler Modus</option>
+                                <option value="light-high-contrast">Hoher Kontrast (Hell)</option>
+                                <option value="dark-high-contrast">Hoher Kontrast (Dunkel)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <h3 class="setting-title">Anleitung</h3>
+                        
+                        <div class="setting-item">
+                            <button id="favoriteTutorialBtn" class="tutorial-btn">Favoriten speichern</button>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <button id="onboardingResetBtn" class="tutorial-btn">Einführung wiederholen</button>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <h3 class="setting-title">Info</h3>
+                        <div class="setting-item">
+                            <p class="app-info">TV Chat App - Version 1.0</p>
+                            <p class="app-description">Fernsehen wird wieder sozial</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-screen="channelSelection">
+                <span class="nav-icon">📺</span>
+            </button>
+            <button class="nav-item" data-screen="chatRoom">
+                <span class="nav-icon">💬</span>
+            </button>
+            <button class="nav-item" data-screen="settingsScreen">
+                <span class="nav-icon">⚙️</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- Guest User Modal -->
+    <div id="guestModal" class="modal">
+        <div class="modal-content">
+            <h3>Willkommen bei TV Chat!</h3>
+            <p>Wähle einen Nickname und eine Farbe für deinen ersten Chat</p>
+            
+            <div class="form-group">
+                <label for="nicknameInput">Nickname:</label>
+                <input type="text" id="nicknameInput" maxlength="20" placeholder="Dein Nickname">
+            </div>
+            
+            <div class="form-group">
+                <label>Farbe wählen:</label>
+                <div class="color-options" id="colorOptions">
+                    <!-- Color options will be populated by JavaScript -->
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn-primary" id="saveGuestProfile">Los geht's!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- No Favorites Modal -->
+    <div id="noFavoritesModal" class="modal">
+        <div class="modal-content">
+            <h3>Noch keine TV-Sender zu Favoriten hinzugefügt</h3>
+            <p>Füge in der Senderauswahl Favoriten hinzu, indem du das <span class="heart-symbol">❤️</span> beim gewünschten Sender oben rechts drückst.</p>
+            <p class="modal-subtitle">Diese Sender werden dann hier angezeigt.</p>
+            
+            <div class="modal-actions">
+                <button class="btn-primary" id="closeNoFavoritesModal">Verstanden</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tutorial Overlay -->
+    <div id="tutorialOverlay" class="tutorial-overlay" style="display: none;">
+        <div class="tutorial-content">
+            <div class="tutorial-header">
+                <h3>Favoriten Tutorial</h3>
+                <button id="closeTutorial" class="tutorial-close">✕</button>
+            </div>
+            <div class="tutorial-text">
+                <p>Klicke auf das Herz-Symbol, um einen Sender zu deinen Favoriten hinzuzufügen!</p>
+            </div>
+        </div>
+        
+        <!-- Animated cursor -->
+        <div id="tutorialCursor" class="tutorial-cursor">👆</div>
+        
+        <!-- Highlight circle -->
+        <div id="tutorialHighlight" class="tutorial-highlight"></div>
+    </div>
+
+    <!-- Onboarding Step 1 Modal -->
+    <div id="onboardingStep1" class="onboarding-modal">
+        <div class="onboarding-content">
+            <!-- Progress indicator -->
+            <div class="onboarding-progress">Schritt 1/4</div>
+            
+            <!-- Title -->
+            <h2 class="onboarding-title">Willkommen! 👋</h2>
+            
+            <!-- Illustration -->
+            <div class="onboarding-illustration">📺💬</div>
+            
+            <!-- Body text -->
+            <div class="onboarding-text">
+                <p>Mit dieser App schaust du Fernsehen nicht mehr allein – du bist live dabei und tauschst dich ganz einfach mit anderen aus.</p>
+                <p>Eine kurze Einführung (unter 1 Minute) zeigt dir die wichtigsten Schritte, damit du sofort loslegen und mitreden kannst.</p>
+            </div>
+            
+            <!-- Primary button -->
+            <button id="onboardingStep1Next" class="onboarding-btn-primary">Zeig's mir kurz (empfohlen)</button>
+            
+            <!-- Skip button -->
+            <button id="onboardingStep1Skip" class="onboarding-skip">Ich komm klar, direkt starten</button>
+        </div>
+    </div>
+
+    <!-- Onboarding Step 2 Overlay -->
+    <div id="onboardingStep2" class="onboarding-overlay">
+        <div class="onboarding-overlay-content">
+            <!-- Progress indicator -->
+            <div class="onboarding-progress">Schritt 2/4</div>
+            
+            <!-- Title -->
+            <h2 class="onboarding-title">Senderauswahl</h2>
+            
+            <!-- Body text -->
+            <div class="onboarding-text">
+                <p>Tippe einfach auf den Sender, den du gerade im Fernsehen schaust – und schon bist du im passenden Live-Chat.</p>
+                <p>Wische nach unten, um weitere Sender zu sehen.</p>
+            </div>
+            
+            <!-- Primary button -->
+            <button id="onboardingStep2Next" class="onboarding-btn-primary">Weiter</button>
+            
+            <!-- Skip button -->
+            <button id="onboardingStep2Skip" class="onboarding-skip">Überspringen</button>
+        </div>
+    </div>
+
+    <!-- Onboarding Step 3 Chat Overlay -->
+    <div id="onboardingStep3" class="onboarding-chat-overlay">
+        <div class="onboarding-chat-content">
+            <!-- Progress indicator -->
+            <div class="onboarding-progress">Schritt 3/4</div>
+            
+            <!-- Title -->
+            <h2 class="onboarding-title">Deine Nachricht senden</h2>
+            
+            <!-- Body text -->
+            <div class="onboarding-text">
+                <p>Schreibe unten in das Feld und tippe auf ‚Senden', um deine Nachricht live im Chat zu teilen.</p>
+                <p>Nach dem Senden deiner ersten Nachricht wählst du einen Namen und eine Farbe – und schon erscheint deine Nachricht im Chat.</p>
+            </div>
+            
+            <!-- Arrow pointing to input -->
+            <div class="onboarding-arrow">↓</div>
+            
+            <!-- Primary button -->
+            <button id="onboardingStep3Next" class="onboarding-btn-primary">Weiter</button>
+            
+            <!-- Skip button -->
+            <button id="onboardingStep3Skip" class="onboarding-skip">Überspringen</button>
+        </div>
+    </div>
+
+    <!-- Onboarding Step 4 Placeholder -->
+    <div id="onboardingStep4" class="onboarding-modal">
+        <div class="onboarding-content">
+            <!-- Progress indicator -->
+            <div class="onboarding-progress">Schritt 4/4</div>
+            
+            <!-- Title -->
+            <h2 class="onboarding-title">Step 4 – Text Size</h2>
+            
+            <!-- Body text -->
+            <div class="onboarding-text">
+                <p>Placeholder für Text Size Einstellungen.</p>
+                <p>Hier werden später Optionen für die Textgröße angezeigt.</p>
+            </div>
+            
+            <!-- Primary button -->
+            <button id="onboardingStep4Next" class="onboarding-btn-primary">Weiter</button>
+            
+            <!-- Skip button -->
+            <button id="onboardingStep4Skip" class="onboarding-skip">Überspringen</button>
+        </div>
+    </div>
+
+    <!-- Onboarding Completion Screen -->
+    <div id="onboardingCompletion" class="onboarding-modal">
+        <div class="onboarding-content">
+            <!-- Title -->
+            <h2 class="onboarding-title">Du bist startklar! 🎉</h2>
+            
+            <!-- Confetti animation container -->
+            <div class="confetti-container">
+                <div class="confetti"></div>
+                <div class="confetti"></div>
+                <div class="confetti"></div>
+                <div class="confetti"></div>
+                <div class="confetti"></div>
+            </div>
+            
+            <!-- Body text -->
+            <div class="onboarding-text">
+                <p>Wähle jetzt deinen Sender und erlebe den Chat live mit anderen. Viel Spaß!</p>
+            </div>
+            
+            <!-- Primary button -->
+            <button id="onboardingCompletionStart" class="onboarding-btn-primary">Zur Senderauswahl</button>
+        </div>
+    </div>
+
+    <!-- Overlay for modal -->
+    <div id="modalOverlay" class="modal-overlay"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
